@@ -1,8 +1,8 @@
 "use strict";
 
-const cacheName = "airmere-station-2";
-const appFiles = ["index.html", "style.css", "hero.css", "station.css", "app.js", "specimen.js", "station.js",
-  "assets/pressure.webp", "assets/wind.webp", "assets/cloud.webp", "assets/summit.webp", "assets/ridge.webp"];
+const cacheName = "airmere-station-6";
+const appFiles = ["index.html", "style.css", "hero.css", "station.css", "app.js", "specimen.js", "sky.js", "station.js",
+  "assets/pressure.webp", "assets/wind.webp", "assets/cloud.webp", "assets/ravine.webp", "assets/stone.webp", "assets/ridge.webp", "assets/summit.webp"];
 const urls = new Set(appFiles.map(file => new URL(file, self.registration.scope).href));
 
 self.addEventListener("install", event => {

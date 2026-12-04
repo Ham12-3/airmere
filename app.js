@@ -17,7 +17,12 @@ const session = [
 const studies = [
   { instrument: 0, title: "What a rising needle tells us", body: "At noon the barometer read 1012.8 hPa. By five it had reached 1016.4 hPa. Readings taken in the same spot show a rise of 3.6 hPa over five hours. One reading gives a pressure. A series of readings gives a trend.", prompt: "Compare the first and last pressure readings in the station log." },
   { instrument: 1, title: "Finding the afternoon’s strongest breeze", body: "At three o’clock the anemometer recorded 5.2 metres per second, the highest of the six hourly samples. By five the reading had fallen to 3.8. Short gusts between samples may have been stronger.", prompt: "Find the hour with the fastest wind and save it to your notebook." },
-  { instrument: 2, title: "Following a cloud across the mirror", body: "Pick one recognisable edge of a cloud and follow its reflection across the grid. In this session the drift shifted from 52° to 68°, moving closer to due east. The mirror records where the cloud is heading.", prompt: "Open the cloud mirror and compare its noon and evening bearings." }
+  { instrument: 2, title: "Following a cloud across the mirror", body: "Pick one recognisable edge of a cloud and follow its reflection across the grid. In this session the drift shifted from 52° to 68°, moving closer to due east. The mirror records where the cloud is heading.", prompt: "Open the cloud mirror and compare its noon and evening bearings." },
+  { instrument: 0, title: "The last hour on the dial", body: "Between four and five the reading rose from 1015.1 to 1016.4 hPa. That was the largest hourly rise in the afternoon record.", prompt: "Compare the two late readings on the barometer." },
+  { instrument: 1, title: "When the wind eased", body: "The cups recorded 5.2 m/s at three, 4.4 at four and 3.8 at five. Two successive falls show the afternoon breeze easing.", prompt: "Follow the three readings after the peak." },
+  { instrument: 2, title: "Reading an evening bearing", body: "At five the mirror recorded 68 degrees clockwise from north. The drift had turned 16 degrees towards the east since noon.", prompt: "Compare the first and last cloud bearings." },
+  { instrument: 1, title: "A kilometre on the wind", body: "The noon sample was 2.1 metres per second. Air moving at that speed for an hour would travel about 7.6 kilometres. As the cups sped up, that estimate changed too.", prompt: "Open Wind run in the instrument gallery to compare the hourly estimates." },
+  { instrument: 0, title: "Taking the noon reading", body: "At noon the needle stood at 1012.8 hPa. Each later sample uses that first reading as its starting point when measuring the afternoon change.", prompt: "Open Pressure change to see the difference from noon." }
 ];
 const $ = selector => document.querySelector(selector);
 const modal = $("#modal");
@@ -65,6 +70,8 @@ function showSpecimen(index) {
   $("#hero-object").src = instrumentImage(item);
   $("#turntable").setAttribute("aria-label", "Turn the " + item.name.toLowerCase());
   $("#specimen-name").textContent = item.name;
+  $("#inspect-specimen").dataset.detail = current;
+  $("#pin-label").textContent = ["Inspect dial","Inspect cups","Inspect mirror"][current];
   window.dispatchEvent(new Event("specimenchange"));
 }
 function setPlayback(stop) {
@@ -204,7 +211,7 @@ function showStudies(query = "") {
   const matches = studies.filter(s => (s.title + " " + instruments[s.instrument].kind + " " + s.body).toLowerCase().includes(query.trim().toLowerCase()));
   $("#studies").innerHTML = matches.length ? matches.map(s => {
     const item = instruments[s.instrument];
-    return '<button class="study" data-study="' + s.instrument + '"><span class="plate"><small>Ridge station</small>' + picture(item) + '</span><span class="study-info"><span class="plate-meta">' + item.kind + '</span><strong>' + s.title + '</strong><em>Read field note ↗</em></span></button>';
+    return '<button class="study" data-study="' + studies.indexOf(s) + '"><span class="plate"><small>Ridge station</small>' + picture(item) + '</span><span class="study-info"><span class="plate-meta">' + item.kind + '</span><strong>' + s.title + '</strong><em>Read field note</em></span></button>';
   }).join("") : '<p class="empty" role="status">No matching field studies. Try wind, cloud or pressure.</p>';
   $("#search-count").textContent = matches.length + (matches.length === 1 ? " field study" : " field studies");
 }
@@ -243,7 +250,12 @@ $("#instrument-list").innerHTML = featureOrder.map(([index,compare]) => {
   const item = instruments[index], metric = compare ? comparisons[index] : item;
   const label = compare ? metric.name : item.kind;
   const reading = compare ? metric.convert(item.values[5],item.values[0]) + metric.unit : value(item,5);
-  return '<button class="feature-card" data-feature="' + index + '" data-view="' + (compare ? "comparison" : "instrument") + '"><h3>' + label + '</h3><p>' + metric.description + '</p>' + picture(item) + '<span class="feature-value">17:00 · ' + reading + '</span></button>';
+  const samples = item.values.map(v => compare ? Number(metric.convert(v,item.values[0])) : v);
+  const min = Math.min(...samples), range = Math.max(...samples) - min || 1;
+  const points = samples.map((v,i) => [4 + i * 30, 48 - (v - min) / range * 40]);
+  const graph = '<svg class="feature-trace" aria-hidden="true" viewBox="0 0 160 58"><path class="trace-grid" d="M0 8h160 M0 28h160 M0 48h160"/><polyline points="' +
+    points.map(p => p.join(",")).join(" ") + '"/>' + points.map(([x,y]) => '<circle cx="' + x + '" cy="' + y + '" r="2"/>').join("") + '</svg>';
+  return '<button class="feature-card" data-feature="' + index + '" data-view="' + (compare ? "comparison" : "instrument") + '"><h3>' + label + '</h3><p>' + metric.description + '</p><span class="feature-art">' + (compare ? '' : picture(item)) + graph + '</span><span class="feature-value">17:00 · ' + reading + '</span></button>';
 }).join("");
 document.addEventListener("click", event => {
   const b = event.target.closest("button");

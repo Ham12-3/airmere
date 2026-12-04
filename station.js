@@ -89,6 +89,53 @@ showListState();
 
 // Draw a ridge from stacked survey lines. Each line shares the same terrain
 // profile so a pointer or a travelling wave affects neighbouring lines together.
+// Paint slices from back to front so the nearer slopes hide the far ridges.
+function drawTerrain(ctx, width, height, {signature, history, pointer, wave, age}) {
+  const rows = signature ? 82 : 100;
+  const cols = Math.ceil(Math.min(width / 5, 260));
+  for (let row = 0; row < rows; row++) {
+    const z = row / (rows - 1);
+    const edge = [];
+    for (let col = 0; col <= cols; col++) {
+      const x = col / cols;
+      const valley = x - .4 - .11 * Math.sin(5 * z + .6);
+      const shoulder = 1 - Math.exp(-valley * valley * 85);
+      const folds = .48 + .23 * Math.sin(x * 18 - z * 7)
+        + .13 * Math.cos(x * 34 + z * 12) + .06 * Math.sin(x * 65 - z * 23)
+        + .023 * Math.sin(x * 136 + z * 57);
+      const relief = (.13 + .56 * shoulder) * folds;
+      let y = (signature ? .45 : .29) + z * (signature ? .99 : 1.13) - relief * (signature ? .73 : .88);
+      if (wave && age < 1) {
+        const distance = Math.hypot(x - wave.x, (y - wave.y) * height / width);
+        y -= .052 * (1 - age) * Math.exp(-Math.pow((distance - age * .82) * 22, 2));
+      }
+      edge.push(y * height);
+    }
+    const near = z * 18;
+    const shade = history ? 11 : signature ? 20 : 45;
+    const light = shade - near + 5 * Math.sin(z * 24);
+    ctx.beginPath();
+    edge.forEach((y,i) => i ? ctx.lineTo(i * width / cols,y) : ctx.moveTo(0,y));
+    if (!history) {
+      ctx.lineTo(width,height + 2); ctx.lineTo(0,height + 2); ctx.closePath();
+      ctx.fillStyle = 'rgb(' + [light, light + 9, light + 26].join(",") + ')';
+      ctx.fill();
+      ctx.beginPath();
+      edge.forEach((y,i) => i ? ctx.lineTo(i * width / cols,y) : ctx.moveTo(0,y));
+    }
+    const glow = pointer ? Math.max(0, 1 - Math.abs(pointer.y - z) * 5) * .17 : 0;
+    ctx.strokeStyle = 'rgba(172,193,245,' + ((row % 7 ? .075 : .25) + glow) + ')';
+    ctx.lineWidth = .7;
+    ctx.stroke();
+    if (history) continue;
+    ctx.fillStyle = 'rgba(195,212,255,.42)';
+    for (let i = row % 4; i < cols; i += 4) {
+      const jitter = Math.sin(i * 78.23 + row * 37.17) * 8;
+      if (jitter > 2) ctx.fillRect(i * width / cols,edge[i] + jitter,.9,.9);
+    }
+  }
+}
+
 function ridgeMap(canvas) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -101,34 +148,13 @@ function ridgeMap(canvas) {
     if (!visible || !width || !height) return;
     ctx.clearRect(0,0,width,height);
     const age = wave ? (now-wave.start)/1150 : 1;
-    const selected = hour/(times.length-1);
-    const rows = board ? 46 : 35;
-    for (let row=0; row<rows; row++) {
-      const depth = row/(rows-1);
-      ctx.beginPath();
-      for (let col=0; col<=120; col++) {
-        const x = col/120;
-        const crest = .45 + .14*Math.sin(x*7) - .1*Math.cos(x*12);
-        const ridge = Math.exp(-Math.pow((depth-crest)*3.3,2));
-        const rise = ridge*(.14+.1*Math.sin(x*5)+.09*Math.cos(x*11));
-        let y = .19 + depth*.79 - rise;
-        if (wave && age < 1) {
-          const distance = Math.hypot(x-wave.x,(y-wave.y)*height/width);
-          y -= .06*(1-age)*Math.exp(-Math.pow((distance-age*.8)*15,2));
-        }
-        if (col===0) ctx.moveTo(0,y*height); else ctx.lineTo(x*width,y*height);
-      }
-      const highlight = pointer ? Math.max(0,1-Math.abs(pointer.y-depth)*4) : 0;
-      const alpha = board ? .19+.32*depth+.25*highlight : .08+.19*(1-Math.abs(depth-selected));
-      ctx.strokeStyle = "rgba(166,185,248," + alpha + ")";
-      ctx.lineWidth = board && row%6===0 ? 1.5 : .85;
-      ctx.stroke();
-    }
+    const signature = canvas.classList.contains("ridge-signature");
+    drawTerrain(ctx, width, height, {signature, history:!signature && !board, pointer, wave, age});
     if (wave && age < 1) wake(); else wave = null;
   }
   function wake() { if (visible && !frame) frame = requestAnimationFrame(draw); }
   new ResizeObserver(() => {
-    width = host.clientWidth; height = host.clientHeight;
+    width = canvas.clientWidth; height = canvas.clientHeight;
     const ratio = Math.min(devicePixelRatio || 1,2);
     canvas.width = Math.round(width*ratio); canvas.height = Math.round(height*ratio);
     ctx.setTransform(ratio,0,0,ratio,0,0);
@@ -148,4 +174,4 @@ function ridgeMap(canvas) {
     wake();
   };
 }
-document.querySelectorAll(".relief").forEach(ridgeMap);
+document.querySelectorAll(".relief,.ridge-signature").forEach(ridgeMap);

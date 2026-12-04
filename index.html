@@ -10,16 +10,19 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="hero.css">
   <link rel="stylesheet" href="station.css">
-  <link rel="preload" as="image" href="assets/summit.webp">
+  <link rel="preload" as="image" href="assets/ravine.webp">
   <script defer src="app.js"></script>
   <script defer src="specimen.js"></script>
+  <script defer src="sky.js"></script>
   <script defer src="station.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <main id="main">
     <section class="hero" id="observatory" aria-label="Atmospheric observatory">
+      <canvas class="forest-depth" aria-hidden="true"></canvas>
       <div class="sky-haze" aria-hidden="true"></div>
+      <canvas class="sky-air" aria-hidden="true"></canvas>
       <header class="mast">
         <a class="brand" href="#observatory" aria-label="Airmere home"><span class="windrose" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Airmere</a>
         <button id="menu" class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span aria-hidden="true"></span></button>
@@ -36,9 +39,11 @@
           <button id="turntable" aria-label="Turn the aneroid barometer" aria-describedby="turn-help">
             <img id="hero-object" src="assets/pressure.webp" alt="">
             <canvas id="specimen-scene" aria-hidden="true"></canvas>
-            <span class="turn-hint" aria-hidden="true">Drag to turn · Click to scatter</span>
+            <canvas id="specimen-dust" aria-hidden="true"></canvas>
+            <span class="turn-hint" aria-hidden="true">Drag to turn · Click to dissolve</span>
           </button>
-          <span class="sr-only" id="turn-help">Drag or use arrow keys to turn. Click or press Enter to scatter particles. Space pauses motion. Home resets the view.</span>
+          <button class="specimen-pin" id="inspect-specimen" data-detail="0"><span aria-hidden="true">+</span><span id="pin-label">Inspect dial</span></button>
+          <span class="sr-only" id="turn-help">Drag or use arrow keys to turn. Click or press Enter to dissolve the instrument into points and watch it return. Space pauses rotation. Home resets the view.</span>
         </div>
         <div class="readout">
           <button class="reading pressure-card" id="hero-reading" data-study="0" aria-label="Open the air pressure field study" aria-describedby="card-help">
@@ -65,24 +70,50 @@
         <div class="strip-studies" aria-label="Field notes by instrument"><button data-study="0"><small>Pressure record</small><strong>Barometer ↗</strong></button><button data-study="1"><small>Wind survey</small><strong>Anemometer ↗</strong></button><button data-study="2"><small>Cloud tracking</small><strong>Cloud mirror ↗</strong></button></div>
       </div>
     </section>
-    <section class="overview wrap" aria-label="Ridge station at a glance">
+    <section class="overview wrap" id="overview" aria-label="Ridge station at a glance">
       <article><div class="turn-object" data-object="0"></div><h3>Three field instruments</h3><p>A brass dial, a set of cups and a cloud mirror. Turn each one for a closer look.</p></article>
       <article><div class="turn-object" data-object="1"></div><h3>One hour between readings</h3><p>Follow the afternoon breeze from its quiet start to its peak at three.</p></article>
       <article><div class="turn-object" data-object="2"></div><h3>Six visits to the ridge</h3><p>Compare the same stretch of sky from noon until the evening light.</p></article>
     </section>
-    <section class="chapter" id="instruments"><header class="chapter-title"><span class="folio">Field instruments</span><h2>Reading the air<br>on the ridge</h2><p>Choose an instrument to replay its afternoon readings.</p></header><div class="feature-grid wrap" id="instrument-list"></div></section>
+    <section class="chapter" id="instruments"><header class="chapter-title"><span class="folio">Field instruments</span><h2>Reading the air<br>on the ridge</h2><p>Choose an instrument to replay its afternoon readings.</p></header><div class="feature-grid" id="instrument-list"></div></section>
     <section class="chapter" id="station-log"><header class="chapter-title"><span class="folio">Station log</span><h2>A day in the air</h2><p>Trace one sample session across the ridge, hour by hour.</p></header>
       <div class="time-map"><canvas class="relief" aria-hidden="true"></canvas><div id="log-times" role="group" aria-label="Observation time"></div><div class="map-key"><span>Ridge station</span><span>Afternoon transect</span></div></div>
       <div class="log-caption wrap"><div id="log-entry" aria-live="polite"></div><div class="round-pair"><button id="earlier" aria-label="Previous observation">←</button><button id="later" aria-label="Next observation">→</button></div></div>
     </section>
     <section class="chapter wrap" id="field-studies"><header class="chapter-title"><span class="folio">Field studies</span><h2>From the station log</h2><p>Short field notes on the instruments and the sky they measure.</p></header><div class="study-filter"><span id="search-count" role="status"></span><label class="search"><span aria-hidden="true">⌕</span><input type="search" id="search" aria-label="Search field studies" placeholder="Search studies"><kbd>Ctrl K</kbd></label></div><div id="studies"></div></section>
-    <section id="field-letter" class="letter"><div class="wrap letter-inner"><div><span class="folio">Field letter · 17:00</span><h2>At the last light</h2><blockquote>“The cups had slowed, but the needle was still climbing. I almost missed it while I was watching the clouds.”</blockquote><p>Ridge station <span>/</span> Illustrative field notebook</p></div><img src="assets/wind.webp" alt="The ridge station’s brass wind cups"></div></section>
-    <section class="chapter wrap" id="field-access"><header class="chapter-title"><span class="folio">Field access</span><h2>Inside the station</h2></header><div class="access-layout"><button class="relief-board" aria-label="Send a wave across the ridge relief map"><canvas class="relief" aria-hidden="true"></canvas><span>Ridge relief</span><small>Press to send a wave ↗</small></button><div class="access-list">
-      <details open><summary>Observe the sky</summary><p>Choose an instrument, play its readings and pause at the hour you want to keep.</p><button data-notebook>Open the notebook ↗</button></details>
-      <details><summary>Compare the afternoon</summary><p>Move between six stops to see pressure, wind and cloud direction at the same time.</p><a href="#station-log">Explore the log ↗</a></details>
-      <details><summary>Read the field notes</summary><p>Look up a subject and open the instrument behind each note.</p><a href="#field-studies">Browse studies ↗</a></details></div></div></section>
-    <section class="signup" id="station-list"><span class="folio">Station list</span><h2>Join the field list</h2><p>Try the sign-up. Your address stays in this browser.</p><form id="list-form"><label class="sr-only" for="list-email">Email address</label><input required type="email" id="list-email" placeholder="Your email address" autocomplete="email"><button>Join list ↗</button></form><p id="list-status" role="status"></p></section>
-    <footer class="station-footer"><div class="footer-grid wrap"><div><a class="brand" href="#observatory">Airmere</a><p>An atmospheric observatory on the ridge.</p><div class="scheme" role="group" aria-label="Appearance"><button data-scheme="system">Auto</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></div></div><div><h3>Observatory</h3><a href="#instruments">Instruments</a><a href="#station-log">Station log</a><a href="#field-access">Field access</a></div><div><h3>Notebook</h3><button data-notebook>Saved readings</button><a href="#field-studies">Field studies</a><a href="#field-letter">Field letter</a></div><div><h3>Instruments</h3><div id="footer-instruments"></div></div></div><div class="wordmark" aria-hidden="true">Airmere</div><div class="footer-base wrap"><span>© Airmere</span><button id="privacy">Privacy</button><a href="#observatory">Back to top ↑</a></div></footer>
+    <section id="field-letter" class="letter">
+      <div class="wrap letter-inner">
+        <div class="letter-copy">
+          <h2>From the field</h2>
+          <blockquote>“The cups had slowed, but the needle was still climbing. I almost missed it while I was watching the clouds.”</blockquote>
+          <p>Ridge station <span>/</span> Field notebook, 17:00</p>
+        </div>
+        <figure class="wind-print"><img src="assets/wind.webp" alt="A cyanotype study of the station’s wind cups"><figcaption>Cup anemometer <span>Ridge collection</span></figcaption></figure>
+      </div>
+    </section>
+    <section id="field-access">
+      <button class="relief-board" aria-label="Send a wave across the ridge relief map"><canvas class="relief" aria-hidden="true"></canvas><span>Ridge relief</span><small>Press to send a wave ↗</small></button>
+      <div class="access-panel"><h2>Field access</h2><div class="access-list">
+        <details open><summary>Observe the sky</summary><p>Choose an instrument and pause at the hour you want to keep.</p><button data-notebook>Open the notebook ↗</button></details>
+        <details><summary>Compare the afternoon</summary><p>Move between six stops to see pressure, wind and cloud direction at the same time.</p><a href="#station-log">Explore the log ↗</a></details>
+        <details><summary>Read the field notes</summary><p>Look up a subject and open the instrument behind each note.</p><a href="#field-studies">Browse studies ↗</a></details>
+      </div></div>
+    </section>
+    <section class="signup" id="station-list"><div class="join-panel">
+      <div class="join-print" aria-hidden="true"><img src="assets/cloud.webp" alt=""></div>
+      <div class="join-copy"><h2>Join the field list</h2><p>Try the sign-up. Your address stays in this browser.</p>
+        <form id="list-form"><label class="sr-only" for="list-email">Email address</label><input required type="email" id="list-email" placeholder="Your email address" autocomplete="email"><button>Join list ↗</button></form><p id="list-status" role="status"></p>
+      </div></div>
+    </section>
+    <footer class="station-footer"><div class="footer-grid wrap">
+      <div><a class="brand" href="#observatory">Airmere</a><p>An atmospheric observatory following the wind, pressure and drifting cloud at one ridge station.</p><div class="scheme" role="group" aria-label="Appearance"><button data-scheme="system">Auto</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></div></div>
+      <div><h3>Observatory</h3><a href="#overview">Overview</a><a href="#instruments">Field instruments</a><a href="#field-access">Field access</a></div>
+      <div><h3>Fieldwork</h3><a href="#station-log">Station log</a><button data-notebook>Saved readings</button><a href="#station-list">Field list</a></div>
+      <div><h3>Learn</h3><a href="#field-studies">Field studies</a><a href="#field-letter">From the field</a></div>
+      <div><h3>Instruments</h3><div id="footer-instruments"></div></div>
+    </div><div class="signature"><div class="wordmark" aria-hidden="true">Airmere</div><canvas class="ridge-signature" aria-hidden="true"></canvas>
+      <div class="footer-base wrap"><span>© 2026 Airmere</span><button id="privacy">Privacy</button><a href="#observatory">Back to top ↑</a></div>
+    </div></footer>
   </main>
   <dialog id="modal"><div class="dialog-head"><span class="eyebrow">Airmere / Field station</span><button class="round" id="close" aria-label="Close window">×</button></div><div id="modal-body"></div></dialog>
 </body>
