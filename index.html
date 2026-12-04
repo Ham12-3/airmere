@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#102129"><meta name="description" content="Explore mountain weather with Airmere's interactive instruments and keep a field notebook of your observations."><title>Airmere | Ridge Observatory</title><link rel="stylesheet" href="style.css"><script defer src="instruments.js"></script><script defer src="app.js"></script></head>
+<body><a href="#instruments" class="skip">Skip to instruments</a>
+<main>
+<section class="hero" id="home" aria-label="Ridge observatory">
+<header><a href="#home" class="brand" aria-label="Airmere home"><span class="mark" aria-hidden="true"></span>Airmere</a>
+<button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Open navigation">Menu</button>
+<nav id="navigation" aria-label="Main navigation"><a href="#instruments">Instruments</a><a href="#log">Station log</a><a href="#studies">Field studies</a></nav>
+<div class="actions"><button id="theme" class="glass circle" aria-label="Switch to light appearance">☼</button><button class="glass book" data-book>Notebook</button></div></header>
+<div class="stage">
+<div class="intro"><p class="kicker"><span class="rule"></span> Ridge observatory</p><h1>A closer look<br>at the <em>sky.</em></h1><p class="lede">Read the pressure, follow the wind and watch the clouds move over the ridge.</p><button class="start" data-book>Start observing</button></div>
+<div class="object"><button id="specimen" aria-label="Turn the aneroid barometer" aria-describedby="gestures"><canvas id="model" aria-hidden="true"></canvas></button><p id="gestures">Drag to turn <span>·</span> Tap to scatter</p></div>
+<div class="floats">
+<button class="float f-pressure" data-story="0"><span class="float-head">Air pressure <i class="grip" aria-hidden="true">⠿</i></span><canvas class="mini" data-plot="0" aria-hidden="true"></canvas><b>1016.4 <small>hPa</small></b></button>
+<button class="float f-wind" data-detail="1"><span class="float-head">Wind speed <i class="grip" aria-hidden="true">⠿</i></span><canvas class="mini" data-plot="1" aria-hidden="true"></canvas><b>3.8 <small>m/s</small></b></button></div>
+</div>
+<div class="hero-base"><span class="session"><i></i> Ridge station <span>/</span> Sample session</span><div class="spec-picker"><button id="prev" aria-label="Previous specimen">‹</button><span id="spec-name" aria-live="polite">Aneroid barometer</span><button id="next" aria-label="Next specimen">›</button><button id="pause" aria-label="Pause specimen motion">Ⅱ</button></div></div>
+</section>
+<section id="instruments" class="block"><div class="section-head"><div><p class="kicker">Instrument room</p><h2>Tools of the ridge.</h2></div><p>Choose an instrument to explore six hourly readings from one afternoon on the mountain.</p></div><div id="instruments-grid"></div></section>
+<section id="log" class="log block"><div class="section-head"><div><p class="kicker">Station log</p><h2>An afternoon in the air.</h2></div><span class="mono">12:00 to 17:00 · Sample observations</span></div><div class="log-box"><div id="hours" role="group" aria-label="Station log hours"></div><div id="log-entry" aria-live="polite"></div></div></section>
+<section id="studies" class="block"><div class="section-head"><div><p class="kicker">Field studies</p><h2>Notes from the ridge.</h2></div><label class="search">Search studies<input id="search" type="search" placeholder="Wind, clouds, pressure…"></label></div><div id="stories"></div></section>
+</main><footer><a href="#home" class="brand"><span class="mark" aria-hidden="true"></span>Airmere</a><span>Ridge observatory</span><a id="download" href="Airmere.html" download>Offline copy</a><button data-book>Field notebook</button><a href="#home">Back to top</a></footer>
+<dialog id="panel" aria-labelledby="panel-title"><div class="panel-top"><span class="kicker">Airmere / Ridge station</span><button id="close" class="circle" aria-label="Close window">×</button></div><div id="panel-body"></div></dialog></body></html>
